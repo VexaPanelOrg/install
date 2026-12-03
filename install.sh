@@ -41,6 +41,42 @@ run() {
   exit 1
 }
 
+bar() { local s='' k; for ((k = 0; k < $1; k++)); do s+='━'; done; printf '%s' "$s"; }
+mb() { awk -v b="$1" 'BEGIN { printf "%.1f", b / 1048576 }'; }
+
+# download "title" url file — a progress bar with percent and MB on a terminal
+download() {
+  local title=$1 url=$2 out=$3
+  if [ ! -t 1 ]; then
+    curl -fsSL --retry 3 -o "$out" "$url" || die "Download failed. Check the server's internet connection and try again."
+    return 0
+  fi
+  local total
+  total=$(curl -fsSLI --retry 3 "$url" 2>/dev/null | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n + 0 }')
+  local log; log=$(mktemp)
+  curl -fsSL --retry 3 -o "$out" "$url" 2>"$log" &
+  local pid=$! i=0 have pct fill w=24
+  while kill -0 "$pid" 2>/dev/null; do
+    have=$(stat -c %s "$out" 2>/dev/null || echo 0)
+    if [ "$total" -gt 0 ]; then
+      pct=$((have * 100 / total))
+      if [ "$pct" -gt 100 ]; then pct=100; fi
+      fill=$((pct * w / 100))
+      printf '\r  %s%s%s %s  %s%s%s%s%s %3d%%  %s%s / %s MB%s\033[K' "$P" "${FRAMES[i++ % 10]}" "$X" "$title" \
+        "$P" "$(bar "$fill")" "$D" "$(bar $((w - fill)))" "$X" "$pct" "$D" "$(mb "$have")" "$(mb "$total")" "$X"
+    else
+      printf '\r  %s%s%s %s  %s%s MB%s\033[K' "$P" "${FRAMES[i++ % 10]}" "$X" "$title" "$D" "$(mb "$have")" "$X"
+    fi
+    sleep 0.1
+  done
+  printf '\r\033[2K'
+  if wait "$pid"; then rm -f "$log"; return 0; fi
+  printf '  %s✗%s %s\n' "$E" "$X" "$title"
+  tail -n 5 "$log" | sed 's/^/    /'
+  rm -f "$log"
+  exit 1
+}
+
 printf '\n  %s◆%s %sVexa%s  %sinstaller%s\n\n' "$P" "$X" "$B" "$X" "$D" "$X"
 
 # ---------------------------------------------------------------- checks
@@ -85,13 +121,14 @@ fi
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 URL="https://github.com/$REPO/releases/latest/download/vexa-linux-$ARCH"
-run "Downloading Vexa" bash -c "curl -fsSL --retry 3 -o '$TMP/vexa' '$URL' && curl -fsSL --retry 3 -o '$TMP/vexa.sha256' '$URL.sha256'"
+download "Downloading Vexa" "$URL" "$TMP/vexa"
+curl -fsSL --retry 3 -o "$TMP/vexa.sha256" "$URL.sha256" || die "Download failed. Check the server's internet connection and try again."
 want=$(cut -d' ' -f1 "$TMP/vexa.sha256")
 have=$(sha256sum "$TMP/vexa" | cut -d' ' -f1)
 [ -n "$want" ] && [ "$want" = "$have" ] || die "Checksum mismatch — the download was discarded. Please try again."
 chmod 755 "$TMP/vexa"
 VERSION=$("$TMP/vexa" version | awk '{print $2}')
-ok "Download" "vexa $VERSION · verified"
+ok "Download" "vexa $VERSION · $(mb "$(stat -c %s "$TMP/vexa")") MB · verified"
 
 install -m 755 "$TMP/vexa" "$BIN.new" && mv -f "$BIN.new" "$BIN"
 
