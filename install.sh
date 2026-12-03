@@ -17,7 +17,7 @@ else
 fi
 FRAMES=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
 
-ok()   { printf '  %s✓%s %-26s %s%s%s\n' "$G" "$X" "$1" "$D" "${2:-}" "$X"; }
+ok()   { printf '  %s✓%s %-32s %s%s%s\n' "$G" "$X" "$1" "$D" "${2:-}" "$X"; }
 warn() { printf '  %s!%s %s\n' "$Y" "$X" "$*"; }
 die()  { printf '\n  %s✗ %s%s\n\n' "$E" "$*" "$X" >&2; exit 1; }
 
@@ -96,7 +96,7 @@ ok "Download" "vexa $VERSION · verified"
 install -m 755 "$TMP/vexa" "$BIN.new" && mv -f "$BIN.new" "$BIN"
 
 # ---------------------------------------------------------------- update or first setup
-if [ -f "$CONFIG" ]; then
+if [ -f "$CONFIG" ] || [ -f /etc/vexa/node.json ]; then
   run "Restarting Vexa" systemctl restart vexa
   ok "Updated" "vexa $VERSION"
   echo
