@@ -1,0 +1,11 @@
+name: پیشنهاد
+description: امکانی که دوست دارید به Vexa اضافه شود
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: چه چیزی اضافه شود؟
+      description: چه کاری می‌خواهید انجام دهید که الان سخت یا ناممکن است
+    validations:
+      required: true

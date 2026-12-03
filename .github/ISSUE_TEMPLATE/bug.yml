@@ -1,0 +1,44 @@
+name: گزارش مشکل
+description: چیزی درست کار نمی‌کند
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ممنون که گزارش می‌دهید. آدرس پنل، آی‌پی سرور، رمزها و اطلاعات مشتری‌ها را اینجا ننویسید؛ این صفحه عمومی است.
+  - type: input
+    id: version
+    attributes:
+      label: نسخه‌ی Vexa
+      description: پایین منوی پنل یا با دستور `vexa version`
+      placeholder: 0.5.2
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: سیستم‌عامل سرور
+      options: [Ubuntu 24.04, Ubuntu 22.04, Debian 12, Debian 11, دیگر]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: چه اتفاقی افتاد؟
+      description: چه انتظاری داشتید و چه دیدید
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: چطور تکرار می‌شود؟
+      placeholder: |
+        ۱. به صفحه‌ی … رفتم
+        ۲. روی … زدم
+        ۳. خطای … آمد
+  - type: textarea
+    id: logs
+    attributes:
+      label: لاگ (اختیاری)
+      description: خروجی `journalctl -u vexa -n 50 --no-pager`؛ قبل از فرستادن آی‌پی‌ها و نام‌ها را بپوشانید
+      render: text
