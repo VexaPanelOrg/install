@@ -172,6 +172,9 @@ Run as **root** on Ubuntu 22.04 / 24.04 or Debian 11 / 12 (amd64 or arm64, 512 M
 | `vexa` | Management menu |
 | `vexa info` | Show the panel address |
 | `vexa admin` | Change the admin username / password |
+| `vexa status` | Service status |
+| `vexa restart` | Restart Vexa |
+| `vexa logs` | Follow the logs |
 | `vexa update` | Update to the latest version |
 | `vexa uninstall` | Remove Vexa completely |
 
